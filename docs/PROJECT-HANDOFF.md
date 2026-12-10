@@ -220,7 +220,18 @@ ooit opnieuw geregeld moet worden; contact: openresearch@amsterdam.nl.
   `teamlaag.js` en `teameditor.js` worden geladen met `?v=<versie>` (nu `?v=261124`) in
   `Ruimte_voor_participatie.html` én `speelkaarten.html`. Zonder bumpen kregen testers een
   **oude `teamlaag.js` bij nieuwe HTML** → o.a. een lege Teamversie-dialoog. **Verhoog de
-  `?v`-waarde telkens als je die JS-bestanden wijzigt.**
+  `?v`-waarde telkens als je die JS-bestanden wijzigt.** Let op: het `?v` bust alleen de externe
+  JS; de **HTML-bestanden zelf cachen los** (browser + CDN), dus na een HTML-wijziging is een
+  **hard-refresh** (Ctrl+Shift+R) of incognito nodig om 'm te zien.
+- **ENCODING — bewerk de HTML/JS nooit via PowerShell `Get-Content`/`Set-Content`.** Die lezen/
+  schrijven standaard als Windows-1252, niet UTF-8, en verminken multibyte-tekens (`—` → `â€"`,
+  `×` → `Ã—`) in o.a. `Ruimte_voor_participatie.html` en `speelkaarten.html`. Gebruik de Edit-tool,
+  of Node (`fs.readFileSync(f,'utf8')` / `fs.writeFileSync(f, s, 'utf8')`). Controleer na een
+  bulk-bewerking op mojibake (`grep -nE "Ã|Â|â€"`).
+- **CSS: overlays/dialogen met `display:flex`/`block` altijd een `[hidden]`-guard geven**, bv.
+  `.tdlg-overlay[hidden] { display: none; }`. Een author-regel `display:flex` overschrijft de
+  browser-standaard `[hidden]{display:none}`, waardoor het element permanent zichtbaar blijft en
+  `el.hidden = true` in JS niets doet (dit veroorzaakte de altijd-zichtbare, lege Teamversie-dialoog).
 - **Verwijderen = verbergen.** Harde delete van basiskaarten bestaat bewust niet (herleidbaar
   voor onderzoek).
 - **Teamkaarten: alleen Nederlands.** De basis-UI is NL/EN; eigen teamkaarten niet vertaald.
